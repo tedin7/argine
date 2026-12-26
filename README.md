@@ -38,7 +38,7 @@ pub fn sign_hex(secret: [u8], challenge_hex: str) -> str
 ## Install
 
 ```sh
-blood pkg add github:tedin7/blood-altcha@v0.1.0
+blood pkg add github:tedin7/blood-altcha@v0.1.1 --name altcha
 ```
 
 ## WebAssembly (`wasm/`)
