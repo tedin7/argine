@@ -1,0 +1,17 @@
+namespace altcha_wasm
+
+/// WebAssembly export solving an ALTCHA SHA-256 proof-of-work challenge.
+///
+/// Returns the matching number (`>= 0`) on success, or `-1` if no solution is
+/// found within `0..=max_number` or if `target_hex` is not valid 64-char ASCII hex.
+/// Note: `max_number` values above `i64.MAX` return `-1`.
+@export("altcha_solve")
+pub fn altcha_solve(salt: [u8], target_hex: [u8], max_number: u64) -> i64 {
+    if max_number > std.i64.MAX.to_u64() {
+        return -1
+    }
+    match altcha.solve_bytes(salt, target_hex, max_number) {
+        .Some(n) => n.to_i64()
+        .None => -1
+    }
+}

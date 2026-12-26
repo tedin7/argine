@@ -1,0 +1,81 @@
+namespace altcha
+
+test "known sha256 altcha vectors" {
+    let c1 = create_challenge(std.bytes.of_str("test-secret"), "salt123", 42, 100)
+    assert c1.algorithm == "SHA-256"
+    assert c1.salt == "salt123"
+    assert c1.max_number == 100
+    assert c1.challenge == "7a5c90cc77fa5aa29a8b045e771b60ef92ef70a076d11e8d36cd5345f83778c9"
+    assert c1.signature == "783513cd36085eb389928a2c58a3d3b0699e9da8ff112b589f1db60f4e12264a"
+
+    let c2 = create_challenge(std.bytes.of_str("my-hmac-key"), "abc?expires=1700000000", 0, 10)
+    assert c2.challenge == "915817a5dee445dc5b43bd14c449054ee8647cf37dd23882dd12d75d11b00d32"
+    assert c2.signature == "c02af5098fbc616aa1932a28d9e3b66f011f2f61c6840a778f64a115e147e5b1"
+
+    let c3 = create_challenge(std.bytes.of_str("my-hmac-key"), "random-salt-xyz", 1234, 2000)
+    assert c3.challenge == "1ba2c9a5ea9d3fecca670835e8ff68cc48cc4b1e3ba33eaa0624cc8da9781957"
+    assert c3.signature == "8f9fa82e63af2a123737db06d97ea2c299e220081b5da1c5307072f7a28d0c70"
+}
+
+test "create solve verify round trip" {
+    let secret = std.bytes.of_str("server-key-1")
+    let c = create_challenge(secret, "nonce-42", 257, 500)
+    let solved = solve_challenge(c.salt, c.challenge, c.max_number)
+    assert solved == .Some(257)
+    assert verify_solution(secret, c.salt, c.challenge, 257, c.signature)
+}
+
+test "solve boundary values zero and max_number" {
+    let secret = std.bytes.of_str("k")
+    let c0 = create_challenge(secret, "s0", 0, 0)
+    assert solve_challenge(c0.salt, c0.challenge, 0) == .Some(0)
+    assert verify_solution(secret, c0.salt, c0.challenge, 0, c0.signature)
+
+    let cmax = create_challenge(secret, "smax", 17, 17)
+    assert solve_challenge(cmax.salt, cmax.challenge, 17) == .Some(17)
+    assert solve_challenge(cmax.salt, cmax.challenge, 16) == .None
+}
+
+test "solve accepts uppercase hex target" {
+    let upper = "7A5C90CC77FA5AA29A8B045E771B60EF92EF70A076D11E8D36CD5345F83778C9"
+    assert solve_challenge("salt123", upper, 100) == .Some(42)
+}
+
+test "solve rejects malformed target hex" {
+    assert solve_challenge("salt123", "", 10) == .None
+    assert solve_challenge("salt123", "7a5c90", 10) == .None
+    assert solve_challenge("salt123", "zzzz90cc77fa5aa29a8b045e771b60ef92ef70a076d11e8d36cd5345f83778c9", 10) == .None
+    assert solve_challenge("salt123", "7a5c90cc77fa5aa29a8b045e771b60ef92ef70a076d11e8d36cd5345f83778c900", 10) == .None
+}
+
+test "verify rejects tampered inputs and uppercase malleability" {
+    let secret = std.bytes.of_str("test-secret")
+    let ch = "7a5c90cc77fa5aa29a8b045e771b60ef92ef70a076d11e8d36cd5345f83778c9"
+    let sig = "783513cd36085eb389928a2c58a3d3b0699e9da8ff112b589f1db60f4e12264a"
+
+    assert verify_solution(secret, "salt123", ch, 42, sig)
+    // Wrong number
+    assert !verify_solution(secret, "salt123", ch, 43, sig)
+    // Wrong salt
+    assert !verify_solution(secret, "salt124", ch, 42, sig)
+    // Wrong secret
+    assert !verify_solution(std.bytes.of_str("other-secret"), "salt123", ch, 42, sig)
+    // Tampered challenge byte
+    assert !verify_solution(secret, "salt123", "7a5c90cc77fa5aa29a8b045e771b60ef92ef70a076d11e8d36cd5345f83778c8", 42, sig)
+    // Tampered signature byte
+    assert !verify_solution(secret, "salt123", ch, 42, "783513cd36085eb389928a2c58a3d3b0699e9da8ff112b589f1db60f4e12264b")
+    // Truncated signature
+    assert !verify_solution(secret, "salt123", ch, 42, "783513cd")
+    // Non-canonical uppercase hex rejected
+    assert !verify_solution(secret, "salt123", "7A5C90CC77FA5AA29A8B045E771B60EF92EF70A076D11E8D36CD5345F83778C9", 42, sig)
+    assert !verify_solution(secret, "salt123", ch, 42, "783513CD36085EB389928A2C58A3D3B0699E9DA8FF112B589F1DB60F4E12264A")
+}
+
+test "empty salt and secret work deterministically" {
+    let empty_secret: [u8; 0] = []
+    let c = create_challenge(empty_secret, "", 3, 5)
+    assert solve_challenge("", c.challenge, 5) == .Some(3)
+    assert verify_solution(empty_secret, "", c.challenge, 3, c.signature)
+    assert ct_eq_hex(c.challenge, c.challenge)
+    assert !ct_eq_hex(c.challenge, c.signature)
+}
