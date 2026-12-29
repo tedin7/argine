@@ -1,5 +1,7 @@
 # blood-altcha
 
+[![BloodPkg](https://bloodpkg.org/badge/tedin7/blood-altcha.svg)](https://bloodpkg.org/pkg/tedin7/blood-altcha/)
+
 Pure-Blood SHA-256 proof-of-work challenge creation, solving, and verification compatible with the [ALTCHA](https://altcha.org/) specification.
 
 Independent project, not part of Blood.
