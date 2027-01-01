@@ -1,12 +1,51 @@
-# argine
+<p align="center">
+  <a href="https://tedin7.github.io/argine/">
+    <img src="site/headline.png" alt="argine — Pure-Blood SHA-256 proof-of-work challenge generator, solver, and constant-time verifier compatible with ALTCHA, plus standalone altcha.wasm." width="838">
+  </a>
+</p>
 
-[![BloodPkg](https://bloodpkg.org/badge/tedin7/argine.svg)](https://bloodpkg.org/pkg/tedin7/argine/)
+<p align="center">
+  <a href="https://tedin7.github.io/argine/"><strong>Live Site &amp; Interactive Demo</strong></a> &middot;
+  <a href="https://github.com/tedin7/argine/actions/workflows/ci.yml">CI</a> &middot;
+  <a href="docs/ROADMAP.md">Roadmap</a> &middot;
+  <a href="CONTRIBUTING.md">Contributing</a> &middot;
+  <a href="SECURITY.md">Security</a> &middot;
+  <a href="llms.txt">llms.txt</a>
+</p>
 
-[![CI](https://github.com/tedin7/argine/actions/workflows/ci.yml/badge.svg)](https://github.com/tedin7/argine/actions/workflows/ci.yml) &nbsp; [Roadmap](docs/ROADMAP.md) · [Join with an agent](JOIN.md) · [Contributing](CONTRIBUTING.md) · [llms.txt](llms.txt)
+Pure-Blood SHA-256 proof-of-work challenge generator, solver, and constant-time verifier compatible with ALTCHA, plus standalone altcha.wasm.
 
-Pure-Blood SHA-256 proof-of-work challenge creation, solving, and verification compatible with the [ALTCHA](https://altcha.org/) specification.
+## Install
 
-Independent project, not part of Blood.
+```sh
+blood pkg add github:tedin7/argine@v0.1.1 --name altcha
+```
+
+## You Need | You Write
+
+| You need | You write |
+| --- | --- |
+| Create HMAC-signed SHA-256 challenge | `altcha.create_challenge(secret, salt, secret_number, max_number)` |
+| Solve challenge string in Blood | `altcha.solve_challenge(salt, target_hex, max_number)` |
+| Solve from raw byte slices | `altcha.solve_bytes(salt, target_hex, max_number)` |
+| Verify canonical lowercase hex in constant time | `altcha.verify_solution(secret, salt, challenge_hex, number, sig_hex)` |
+| Build browser WASM solver | `blood build altcha_wasm --target wasm32-unknown-unknown --emit cdylib -o dist/altcha.wasm` |
+
+## Agent Skill
+
+```sh
+npx skills add tedin7/argine
+```
+
+## Help Build It
+
+Pick a scoped task from [open issues](https://github.com/tedin7/argine/issues) or paste into your coding agent:
+
+```text
+Clone https://github.com/tedin7/argine, read AGENTS.md and JOIN.md, pick an open issue, and run blood check --all-errors and BLOOD_NO_VERDICT_CACHE=1 blood test before opening a PR.
+```
+
+---
 
 ## Security & Scope Note
 

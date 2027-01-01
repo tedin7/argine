@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>argine — Pure-Blood ALTCHA SHA-256 Proof-of-Work Library</title>
+  <meta name="description" content="Zero-capability (caps: []), zero-unsafe ALTCHA SHA-256 proof-of-work challenge generator, solver, constant-time verifier, and standalone altcha.wasm solver.">
+  <link rel="canonical" href="https://tedin7.github.io/argine/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="argine — Zero-capability ALTCHA SHA-256 proof-of-work">
+  <meta property="og:description" content="Pure Blood anti-bot proof-of-work dam with constant-time ct_eq verification and standalone altcha.wasm.">
+  <meta property="og:url" content="https://tedin7.github.io/argine/">
+  <meta property="og:image" content="https://tedin7.github.io/argine/site/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="argine — Zero-capability ALTCHA SHA-256 proof-of-work">
+  <meta name="twitter:description" content="Try the live WebCrypto SHA-256 ALTCHA challenge solver right in your browser.">
+  <meta name="twitter:image" content="https://tedin7.github.io/argine/site/share.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Crect x='14' y='14' width='36' height='9' rx='2' fill='%23d97706'/%3E%3Crect x='14' y='28' width='36' height='9' rx='2' fill='%23f1f5f9'/%3E%3Crect x='14' y='42' width='22' height='9' rx='2' fill='%23f1f5f9'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #f8fafc;
+      --steel: #0f172a;
+      --slate: #334155;
+      --mut: #475569;
+      --bdr: #cbd5e1;
+      --amb: #d97706;
+      --amb-txt: #92400e;
+      --amb-bg: #fef3c7;
+      --grn: #047857;
+      --grn-bg: #d1fae5;
+      --sans: "Avenir Next", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--steel); font-family: var(--sans); font-size: 16px; line-height: 1.55; overflow-x: hidden; }
+    a { color: var(--amb-txt); font-weight: 600; text-decoration: none; border-bottom: 1.5px solid #f59e0b; }
+    a:hover { color: var(--steel); border-bottom-color: var(--steel); }
+    code, pre { font-family: var(--mono); }
+    .topbar { background: var(--steel); color: #e2e8f0; padding: 12px 20px; }
+    .topbar-inner { max-width: 1080px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-family: var(--mono); font-size: 13px; }
+    .topbar a { color: #fde68a; border-bottom-color: #d97706; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 34px 20px 64px; }
+    .hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: 30px; align-items: center; margin-bottom: 38px; }
+    .pill { display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--amb-bg); border: 1px solid var(--amb); color: var(--amb-txt); font-family: var(--mono); font-size: 12px; font-weight: 700; }
+    h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); letter-spacing: -0.03em; line-height: 1.06; margin: 14px 0 12px; color: var(--steel); }
+    .lead { font-size: 17px; color: var(--slate); margin: 0 0 20px; max-width: 52ch; }
+    .copy-bar { display: flex; gap: 8px; align-items: stretch; background: var(--card); border: 1.5px solid var(--bdr); border-radius: 10px; padding: 7px; margin-bottom: 12px; }
+    .copy-bar code { flex: 1; padding: 10px 8px; font-size: 13px; color: var(--steel); overflow-x: auto; white-space: nowrap; }
+    .btn { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1.5px solid var(--steel); background: var(--steel); color: #f8fafc; font-weight: 700; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+    .btn:hover { background: var(--slate); }
+    .btn-amber { background: var(--amb-txt); border-color: var(--amb-txt); color: #fefce8; }
+    .btn-amber:hover { background: #78350f; }
+    .btn-outline { background: var(--card); color: var(--steel); border-color: var(--bdr); }
+    .btn-outline:hover { border-color: var(--steel); }
+    .video-frame { background: var(--card); border: 1.5px solid var(--bdr); border-radius: 14px; overflow: hidden; box-shadow: 0 10px 28px rgba(15, 23, 42, .08); }
+    .video-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--bdr); font-family: var(--mono); font-size: 12px; color: var(--mut); }
+    video { display: block; width: 100%; height: auto; background: var(--bg); }
+    .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; }
+    .fact { background: var(--card); border: 1.5px solid var(--bdr); border-radius: 10px; padding: 14px; }
+    .fact strong { display: block; font-family: var(--mono); font-size: 18px; color: var(--steel); font-variant-numeric: tabular-nums; }
+    .fact span { font-size: 13px; color: var(--mut); }
+    section { margin-top: 44px; }
+    h2 { font-size: 1.5rem; margin: 0 0 14px; color: var(--steel); display: flex; align-items: center; gap: 10px; }
+    h2 span { display: inline-block; width: 10px; height: 24px; background: var(--amb); border-radius: 2px; }
+    .solver { background: var(--card); border: 1.5px solid var(--bdr); border-radius: 14px; padding: 22px; }
+    .solver-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--slate); margin-bottom: 5px; }
+    input[type="text"], input[type="number"] { width: 100%; min-height: 44px; padding: 9px 12px; border: 1.5px solid var(--bdr); border-radius: 8px; background: #edf2f7; color: var(--steel); font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+    .out-box { background: #e2e8f0; border: 1.5px solid var(--bdr); border-radius: 10px; padding: 16px; font-family: var(--mono); font-size: 13px; word-break: break-all; font-variant-numeric: tabular-nums; }
+    .ok-pill { display: inline-block; padding: 4px 10px; border-radius: 6px; background: var(--grn-bg); color: var(--grn); border: 1.5px solid var(--grn); font-weight: 700; font-size: 12.5px; }
+    .warn-pill { display: inline-block; padding: 4px 10px; border-radius: 6px; background: var(--amb-bg); color: var(--amb-txt); border: 1.5px solid var(--amb); font-weight: 700; font-size: 12.5px; }
+    .note { background: var(--amb-bg); border-left: 4px solid var(--amb); padding: 12px 16px; border-radius: 6px; font-size: 14px; color: #78350f; margin-top: 16px; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1.5px solid var(--bdr); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--bdr); vertical-align: top; }
+    th { background: #e2e8f0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--slate); }
+    tr:last-child td { border-bottom: none; }
+    td code { font-size: 13px; color: var(--steel); background: #e2e8f0; padding: 2px 6px; border-radius: 4px; }
+    .issues { display: grid; gap: 10px; }
+    .issue { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; background: var(--card); border: 1.5px solid var(--bdr); border-radius: 10px; padding: 14px 16px; }
+    footer { margin-top: 54px; padding-top: 20px; border-top: 1.5px solid var(--bdr); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--mut); }
+    @media (max-width: 860px) {
+      .hero, .solver-grid { grid-template-columns: 1fr; }
+      .facts { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 460px) {
+      .facts { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span><strong>argine</strong> &middot; ALTCHA SHA-256 &middot; pkg <code>altcha</code></span>
+      <nav style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="https://github.com/tedin7/argine">GitHub</a>
+        <a href="https://github.com/tedin7/argine/blob/main/docs/ROADMAP.md">Roadmap</a>
+        <a href="https://github.com/tedin7/argine/blob/main/SECURITY.md">Security</a>
+        <a href="https://github.com/tedin7/argine/blob/main/llms.txt">llms.txt</a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <header class="hero">
+      <div>
+        <span class="pill">CAPS: [] &middot; ZERO UNSAFE &middot; WASM</span>
+        <h1>argine</h1>
+        <p class="lead">Pure-Blood SHA-256 proof-of-work anti-bot dam compatible with the ALTCHA specification. Generate challenges, solve in native Blood or <code>altcha.wasm</code>, and verify canonical lowercase hex in constant time.</p>
+        <div class="copy-bar">
+          <code id="installCmd">blood pkg add github:tedin7/argine@v0.1.1 --name altcha</code>
+          <button class="btn" type="button" data-copy="installCmd">Copy</button>
+        </div>
+        <div class="note"><strong>Scope note:</strong> Proof-of-work is lightweight spam deterrence, not high-assurance cryptography. Delegates to Blood's pre-alpha <code>std.crypto</code>.</div>
+      </div>
+
+      <div class="video-frame">
+        <div class="video-head">
+          <span>demo.mp4 &middot; Challenge &rarr; Nonce &rarr; ct_eq</span>
+          <button class="btn btn-outline" id="vidToggle" type="button" style="min-height:34px;padding:0 12px;font-size:12px;">Pause</button>
+        </div>
+        <video id="demoVid" autoplay loop muted playsinline preload="metadata" poster="site/share.png" width="800" height="450">
+          <source src="site/demo.mp4" type="video/mp4">
+        </video>
+      </div>
+    </header>
+
+    <div class="facts">
+      <div class="fact"><strong>caps: []</strong><span>Zero system capabilities</span></div>
+      <div class="fact"><strong>0 unsafe</strong><span>Pure Blood computation</span></div>
+      <div class="fact"><strong>64 hex</strong><span>Canonical lowercase check</span></div>
+      <div class="fact"><strong>altcha.wasm</strong><span>Browser cdylib solver</span></div>
+    </div>
+
+    <section>
+      <h2><span></span>Live Browser ALTCHA SHA-256 Solver (Real WebCrypto)</h2>
+      <div class="solver">
+        <p style="margin-top:0;color:var(--mut);">Runs genuine <code>crypto.subtle.digest("SHA-256", ...)</code> directly in your browser — no simulation, no network calls.</p>
+        <div class="solver-grid">
+          <div>
+            <label for="saltIn">Salt</label>
+            <input id="saltIn" type="text" value="argine-demo-salt-2026">
+          </div>
+          <div>
+            <label for="maxIn">max_number</label>
+            <input id="maxIn" type="number" min="100" max="200000" step="100" value="25000">
+          </div>
+          <div>
+            <label for="secretNumIn">Hidden secret_number (0..max_number)</label>
+            <input id="secretNumIn" type="number" min="0" max="200000" value="4821">
+          </div>
+          <div>
+            <label for="targetIn">Challenge SHA-256 hex (auto-computed)</label>
+            <input id="targetIn" type="text" readonly placeholder="Click Generate Challenge">
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-outline" id="genBtn" type="button">1. Generate Challenge</button>
+          <button class="btn btn-amber" id="solveBtn" type="button">2. Solve in Browser</button>
+          <button class="btn btn-outline" id="randBtn" type="button">Random Salt &amp; Number</button>
+        </div>
+        <div class="out-box" id="solverOut" aria-live="polite">Click <strong>Generate Challenge</strong>, then <strong>Solve in Browser</strong> to compute the real SHA-256 proof-of-work nonce.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span></span>You Need &nbsp;|&nbsp; You Write</h2>
+      <table>
+        <thead><tr><th>You need</th><th>You write</th></tr></thead>
+        <tbody>
+          <tr><td>Create an HMAC-signed ALTCHA challenge</td><td><code>altcha.create_challenge(secret, salt, secret_number, max_number)</code></td></tr>
+          <tr><td>Solve a challenge in Blood</td><td><code>altcha.solve_challenge(salt, target_hex, max_number)</code></td></tr>
+          <tr><td>Solve from raw byte slices (zero alloc overhead)</td><td><code>altcha.solve_bytes(salt_bytes, target_bytes, max_number)</code></td></tr>
+          <tr><td>Verify canonical lowercase hex in constant time</td><td><code>altcha.verify_solution(secret, salt, challenge_hex, number, sig_hex)</code></td></tr>
+          <tr><td>Build browser WebAssembly solver</td><td><code>blood build altcha_wasm --target wasm32-unknown-unknown --emit cdylib -o dist/altcha.wasm</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2><span></span>Install Agent Skill</h2>
+      <div class="copy-bar">
+        <code id="skillCmd">npx skills add tedin7/argine</code>
+        <button class="btn" type="button" data-copy="skillCmd">Copy</button>
+      </div>
+    </section>
+
+    <section>
+      <h2><span></span>Send Your Agent</h2>
+      <p style="color:var(--mut);margin-top:0;">Open tasks pulled live from GitHub. One click copies a ready-to-paste agent prompt.</p>
+      <div class="issues" id="issuesList"></div>
+    </section>
+
+    <footer>
+      <span>argine &middot; Blood 0.0.28 &middot; <code>altcha</code> v0.1.0 (tag <code>v0.1.1</code>)</span>
+      <span>MIT License &middot; <a href="https://github.com/tedin7/argine">github.com/tedin7/argine</a></span>
+    </footer>
+  </main>
+
+  <script>
+    const FALLBACK_ISSUES = [
+      { number: 3, title: "Expand negative verification tests (uppercase hex, wrong length, max_number boundary)", html_url: "https://github.com/tedin7/argine/issues/3" },
+      { number: 2, title: "Add optional SHA-512 algorithm support", html_url: "https://github.com/tedin7/argine/issues/2" },
+      { number: 1, title: "Add Challenge JSON serializer and ALTCHA payload parser helpers", html_url: "https://github.com/tedin7/argine/issues/1" }
+    ];
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent; btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }).catch(() => {});
+    }
+    document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
+      const el = document.getElementById(b.getAttribute("data-copy"));
+      if (el) copyText(el.textContent.trim(), b);
+    }));
+    const vid = document.getElementById("demoVid");
+    const vidBtn = document.getElementById("vidToggle");
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      vid.pause(); vidBtn.textContent = "Play";
+    }
+    vidBtn.addEventListener("click", () => {
+      if (vid.paused) { vid.play(); vidBtn.textContent = "Pause"; }
+      else { vid.pause(); vidBtn.textContent = "Play"; }
+    });
+
+    const enc = new TextEncoder();
+    function toHex(buf) {
+      const u = new Uint8Array(buf);
+      let s = "";
+      for (let i = 0; i < u.length; i++) s += u[i].toString(16).padStart(2, "0");
+      return s;
+    }
+    function ctEq(a, b) {
+      if (a.length !== b.length) return false;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+      return diff === 0;
+    }
+    async function sha256Hex(str) {
+      const digest = await crypto.subtle.digest("SHA-256", enc.encode(str));
+      return toHex(digest);
+    }
+    async function generateChallenge() {
+      const salt = document.getElementById("saltIn").value;
+      const maxN = Math.max(100, Math.min(200000, +document.getElementById("maxIn").value || 25000));
+      let secN = Math.max(0, Math.min(maxN, +document.getElementById("secretNumIn").value || 0));
+      document.getElementById("secretNumIn").value = secN;
+      const h = await sha256Hex(salt + String(secN));
+      document.getElementById("targetIn").value = h;
+      document.getElementById("solverOut").innerHTML = `<span class="warn-pill">CHALLENGE READY</span>
+<div style="margin-top:8px;">algorithm: "SHA-256" &middot; salt: "${salt.replace(/</g,"&lt;")}" &middot; max_number: ${maxN}</div>
+<div>target_hex: ${h}</div>`;
+    }
+    let solving = false;
+    async function solveChallenge() {
+      if (solving) return;
+      if (!document.getElementById("targetIn").value) await generateChallenge();
+      const salt = document.getElementById("saltIn").value;
+      const maxN = Math.max(100, Math.min(200000, +document.getElementById("maxIn").value || 25000));
+      const target = document.getElementById("targetIn").value.trim();
+      const out = document.getElementById("solverOut");
+      solving = true;
+      const t0 = performance.now();
+      let found = -1;
+      for (let n = 0; n <= maxN; n++) {
+        const h = await sha256Hex(salt + String(n));
+        if (ctEq(h, target)) { found = n; break; }
+        if (n % 250 === 0) {
+          out.innerHTML = `<span class="warn-pill">SOLVING...</span> tested ${n} / ${maxN} nonces (${(performance.now() - t0).toFixed(0)} ms)`;
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+      const ms = (performance.now() - t0).toFixed(1);
+      solving = false;
+      if (found >= 0) {
+        const rate = Math.round(((found + 1) / Math.max(0.1, +ms)) * 1000);
+        out.innerHTML = `<span class="ok-pill">✓ SOLVED &amp; VERIFIED (ct_eq == true)</span>
+<div style="margin-top:8px;">number: <strong>${found}</strong> &middot; elapsed: <strong>${ms} ms</strong> &middot; ~<strong>${rate.toLocaleString()}</strong> H/s</div>
+<div>sha256("${salt.replace(/</g,"&lt;")}${found}") = ${target}</div>`;
+      } else {
+        out.innerHTML = `<span class="warn-pill">NOT FOUND</span> No solution in 0..=${maxN} (${ms} ms).`;
+      }
+    }
+    document.getElementById("genBtn").addEventListener("click", generateChallenge);
+    document.getElementById("solveBtn").addEventListener("click", solveChallenge);
+    document.getElementById("randBtn").addEventListener("click", () => {
+      const rnd = new Uint8Array(6);
+      crypto.getRandomValues(rnd);
+      document.getElementById("saltIn").value = "argine-" + toHex(rnd);
+      const maxN = Math.max(100, Math.min(200000, +document.getElementById("maxIn").value || 25000));
+      document.getElementById("secretNumIn").value = Math.floor(Math.random() * Math.min(maxN, 8000));
+      generateChallenge();
+    });
+    if (window.crypto && crypto.subtle) generateChallenge();
+
+    function renderIssues(list) {
+      const box = document.getElementById("issuesList");
+      box.innerHTML = "";
+      list.slice(0, 6).forEach(it => {
+        const prompt = `Clone https://github.com/tedin7/argine, read JOIN.md and CONTRIBUTING.md, then solve issue #${it.number} ("${it.title}"). Run blood check --all-errors and BLOOD_NO_VERDICT_CACHE=1 blood test before proposing a PR.`;
+        const row = document.createElement("div");
+        row.className = "issue";
+        row.innerHTML = `<div><strong><a href="${it.html_url}">#${it.number} ${it.title.replace(/</g,"&lt;")}</a></strong><div style="font-size:13px;color:var(--mut);">open issue &middot; tedin7/argine</div></div>`;
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "btn btn-outline"; b.textContent = "Copy prompt";
+        b.addEventListener("click", () => copyText(prompt, b));
+        row.appendChild(b);
+        box.appendChild(row);
+      });
+    }
+    renderIssues(FALLBACK_ISSUES);
+    fetch("https://api.github.com/repos/tedin7/argine/issues?state=open&per_page=10")
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (Array.isArray(d) && d.length) renderIssues(d.filter(x => !x.pull_request)); })
+      .catch(() => {});
+  </script>
+</body>
+</html>
