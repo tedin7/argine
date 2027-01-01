@@ -15,6 +15,15 @@
 
 Pure-Blood SHA-256 proof-of-work challenge generator, solver, and constant-time verifier compatible with ALTCHA, plus standalone altcha.wasm.
 
+<p align="center">
+  <a href="https://tedin7.github.io/argine/">
+    <picture>
+      <source srcset="site/demo.webp" type="image/webp">
+      <img src="site/headline.png" width="800" alt="argine live demo preview">
+    </picture>
+  </a>
+</p>
+
 ## Install
 
 ```sh
