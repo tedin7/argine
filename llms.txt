@@ -1,11 +1,11 @@
-# blood-altcha
+# argine
 
 > Pure-Blood ALTCHA-compatible SHA-256 proof-of-work challenge generator, solver, and constant-time verifier (plus WebAssembly cdylib).
 
 ## Install
 
-- `blood pkg add github:tedin7/blood-altcha@v0.1.1 --name altcha`
-- Repository: https://github.com/tedin7/blood-altcha
+- `blood pkg add github:tedin7/argine@v0.1.1 --name altcha`
+- Repository: https://github.com/tedin7/argine
 - Package name: `altcha`
 - Capabilities: caps: [] (zero unsafe, zero FFI, zero external deps; optional altcha_wasm cdylib)
 - Toolchain verified: Blood 0.0.28
@@ -34,5 +34,5 @@
 - [JOIN.md](JOIN.md): One-line coding-agent prompt and contributor quickstart
 - [docs/ROADMAP.md](docs/ROADMAP.md): Current capabilities and planned expansion
 - [CONTRIBUTING.md](CONTRIBUTING.md): Project layout, local checks, and PR checklist
-- [Issues](https://github.com/tedin7/blood-altcha/issues): Scoped `good first issue` and `help wanted` tasks
-- [Discussions](https://github.com/tedin7/blood-altcha/discussions): Design ideas and questions
+- [Issues](https://github.com/tedin7/argine/issues): Scoped `good first issue` and `help wanted` tasks
+- [Discussions](https://github.com/tedin7/argine/discussions): Design ideas and questions

@@ -1,6 +1,6 @@
-# Contributing to `blood-altcha`
+# Contributing to `argine`
 
-Thanks for contributing to `blood-altcha`! Contributions from both humans and coding agents are welcome. For a fast agent-ready prompt, see [`JOIN.md`](JOIN.md).
+Thanks for contributing to `argine`! Contributions from both humans and coding agents are welcome. For a fast agent-ready prompt, see [`JOIN.md`](JOIN.md).
 
 ## Requirements
 

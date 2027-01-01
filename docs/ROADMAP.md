@@ -1,4 +1,4 @@
-# Roadmap — `blood-altcha`
+# Roadmap — `argine`
 
 > Pure-Blood ALTCHA-compatible SHA-256 proof-of-work challenge generator, solver, and constant-time verifier (plus WebAssembly cdylib).
 
@@ -34,6 +34,6 @@
 
 ## Contributing to This Roadmap
 
-- Pick a scoped task from [open issues](https://github.com/tedin7/blood-altcha/issues) or start a thread in [Discussions](https://github.com/tedin7/blood-altcha/discussions).
+- Pick a scoped task from [open issues](https://github.com/tedin7/argine/issues) or start a thread in [Discussions](https://github.com/tedin7/argine/discussions).
 - Coding agents can start immediately via [`JOIN.md`](../JOIN.md).
 - See [`CONTRIBUTING.md`](../CONTRIBUTING.md) for local check, lint, and test steps.
