@@ -1,0 +1,38 @@
+# blood-altcha
+
+> Pure-Blood ALTCHA-compatible SHA-256 proof-of-work challenge generator, solver, and constant-time verifier (plus WebAssembly cdylib).
+
+## Install
+
+- `blood pkg add github:tedin7/blood-altcha@v0.1.1 --name altcha`
+- Repository: https://github.com/tedin7/blood-altcha
+- Package name: `altcha`
+- Capabilities: caps: [] (zero unsafe, zero FFI, zero external deps; optional altcha_wasm cdylib)
+- Toolchain verified: Blood 0.0.28
+
+## What It Does
+
+- Zero-capability (`caps: []`), zero-`unsafe` SHA-256 ALTCHA challenge/solve/verify library.
+- Constant-time canonical lowercase 64-char hex verification via `std.crypto.ct_eq` to prevent case-malleability.
+- Standalone `altcha.wasm` browser solver module.
+
+## Key API
+
+- `altcha.create_challenge(secret, salt, secret_number, max_number) -> Challenge`.
+- `altcha.solve_challenge(salt, target_hex, max_number) -> Option<u64>`.
+- `altcha.solve_bytes(salt, target_hex, max_number) -> Option<u64>`.
+- `altcha.verify_solution(secret, salt, challenge_hex, number, signature_hex) -> bool`.
+- WASM export: `altcha_solve(salt_ptr, salt_len, target_hex_ptr, target_hex_len, max_number) -> i64`.
+
+## Verification
+
+- `blood check --all-errors`, `blood lint`, `BLOOD_NO_VERDICT_CACHE=1 blood test`
+
+## Docs & Onboarding
+
+- [README](README.md): Overview, examples, and limits
+- [JOIN.md](JOIN.md): One-line coding-agent prompt and contributor quickstart
+- [docs/ROADMAP.md](docs/ROADMAP.md): Current capabilities and planned expansion
+- [CONTRIBUTING.md](CONTRIBUTING.md): Project layout, local checks, and PR checklist
+- [Issues](https://github.com/tedin7/blood-altcha/issues): Scoped `good first issue` and `help wanted` tasks
+- [Discussions](https://github.com/tedin7/blood-altcha/discussions): Design ideas and questions
